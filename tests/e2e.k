@@ -18,5 +18,14 @@ fn main() {
     // Missing key rejected
     let rc_miss = config_secret::resolve_secret(st, "${secret:vault/unknown}", res);
     assert(rc_miss == 3 && !res.resolved);
+
+    // Invalid references, oversized value, and diagnostics
+    assert(!config_secret::put_secret(st, "vault", "k", "01234567890123456789012345678901234567890123456789012345678901234"));
+    assert(config_secret::resolve_secret(st, "plain", res) == 1);
+    assert(config_secret::resolve_secret(st, "${secret:}", res) == 1);
+    assert(config_secret::resolve_secret(st, "${secret:noslash}", res) == 1);
+    assert(config_secret::secret_diagnostic(0) == "ok");
+    assert(config_secret::secret_diagnostic(1) == "invalid_reference");
+    assert(config_secret::secret_diagnostic(3) == "secret_not_found");
     print("E2E OK");
 }
