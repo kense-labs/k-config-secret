@@ -1,6 +1,6 @@
 # k-config-secret
 
-K0219 · 敏感配置引用 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K0219 · 敏感配置引用 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 敏感配置引用解析，支持 ${secret:ns/key} 语法、命名空间白名单校验、脱敏掩码输出，失败时不泄露明文。
 
@@ -11,7 +11,7 @@ K0219 · 敏感配置引用 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [�
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import config_secret;`：
 
 ```sh
-k add kense-labs/k-config-secret --version "^0.1.0"
+k add kense-labs/k-config-secret --version "^0.1.1"
 k lock
 k audit
 ```
