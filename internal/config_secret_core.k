@@ -1,4 +1,4 @@
-namespace core;
+namespace config_secret_core;
 
 import std;
 

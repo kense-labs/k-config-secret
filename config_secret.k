@@ -1,7 +1,7 @@
 namespace config_secret;
 
 import std;
-import .internal.core;
+import .internal.config_secret_core;
 
 struct SecretEntry {
     ns:    u8[..15] = "",
@@ -44,13 +44,13 @@ fn put_secret(store: SecretStore&, ns: const u8[:], key: const u8[:], value: con
 
 fn resolve_secret(store: SecretStore&, expr: const u8[:], out: ResolvedSecret&) -> i64 {
     out = ResolvedSecret { .. };
-    let ns_s, ns_e, k_s, k_e, ok = core::parse_ref(expr);
+    let ns_s, ns_e, k_s, k_e, ok = config_secret_core::parse_ref(expr);
     if !ok {
         return 1;
     }
     let ns = expr[ns_s..ns_e];
     let key = expr[k_s..k_e];
-    let allow_ns = core::is_allowed_ns(ns);
+    let allow_ns = config_secret_core::is_allowed_ns(ns);
     if !allow_ns {
         return 2;
     }
