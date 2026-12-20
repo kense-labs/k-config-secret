@@ -1,0 +1,66 @@
+namespace config_secret;
+
+import std;
+import .internal.core;
+
+struct SecretEntry {
+    ns:    u8[..15] = "",
+    key:   u8[..31] = "",
+    value: u8[..63] = "",
+}
+
+struct SecretStore {
+    items: SecretEntry[16] = [SecretEntry { .. }; 16],
+    count: i64             = 0,
+}
+
+struct ResolvedSecret {
+    value:    u8[..63] = "",
+    redacted: u8[..15] = "***",
+    resolved: bool     = false,
+}
+
+fn secret_diagnostic(rc: i64) -> const u8[:] {
+    if rc == 0 {
+        return "ok";
+    }
+    if rc == 1 {
+        return "invalid_reference";
+    }
+    if rc == 2 {
+        return "untrusted_namespace";
+    }
+    return "secret_not_found";
+}
+
+fn put_secret(store: SecretStore&, ns: const u8[:], key: const u8[:], value: const u8[:]) -> bool {
+    if store.count >= 16 || ns.len > 15 || key.len > 31 || value.len > 63 {
+        return false;
+    }
+    store.items[store.count] = SecretEntry { ns: ns, key: key, value: value };
+    store.count += 1;
+    return true;
+}
+
+fn resolve_secret(store: SecretStore&, expr: const u8[:], out: ResolvedSecret&) -> i64 {
+    out = ResolvedSecret { .. };
+    let ns_s, ns_e, k_s, k_e, ok = core::parse_ref(expr);
+    if !ok {
+        return 1;
+    }
+    let ns = expr[ns_s..ns_e];
+    let key = expr[k_s..k_e];
+    let allow_ns = core::is_allowed_ns(ns);
+    if !allow_ns {
+        return 2;
+    }
+    for i in store.count {
+        if store.items[i].ns[..] == ns && store.items[i].key[..] == key {
+            out.value = store.items[i].value[..];
+            out.redacted = "***";
+            out.resolved = true;
+            return 0;
+        }
+    }
+    return 3;
+}
