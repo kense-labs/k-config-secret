@@ -3,7 +3,12 @@
 建议导入名为 `config_secret`。以下为讨论用伪签名，未承诺 K ABI。
 
 ```text
-resolve_secret(input, options) -> Result
+put_secret(store, ns, key, value) -> bool
+has_secret(store, ns, key) -> bool
+remove_secret(store, ns, key) -> bool
+is_secret_ref(expr) -> bool
+resolve_secret(store, expr, out) -> i64
+redact_secret(out) -> const u8[:]
 secret_diagnostic(error) -> Diagnostic
 ```
 

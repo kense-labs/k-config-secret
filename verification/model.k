@@ -30,7 +30,7 @@ fn main() {
                 let actual = rc == 0;
                 let want = if ns_i == 0 { "val1" } else { "val2" };
                 let post = if expected {
-                    out.resolved && out.value[..] == want
+                    out.resolved && out.value[..] == want && config_secret::is_secret_ref(expr[..]) && config_secret::redact_secret(out) == "***"
                 } else {
                     !out.resolved && out.value[..] == "" && rc != 0
                 };
@@ -39,4 +39,6 @@ fn main() {
             }
         }
     }
+    let removed = config_secret::remove_secret(st, "env", "k1");
+    law(idx, true, removed, !config_secret::has_secret(st, "env", "k1") && config_secret::has_secret(st, "vault", "k1"));
 }

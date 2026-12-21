@@ -20,7 +20,7 @@ struct ResolvedSecret {
     resolved: bool     = false,
 }
 
-fn secret_diagnostic(rc: i64) -> const u8[:] {
+inline fn secret_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 {
         return "ok";
     }
@@ -33,7 +33,28 @@ fn secret_diagnostic(rc: i64) -> const u8[:] {
     return "secret_not_found";
 }
 
-fn put_secret(store: SecretStore&, ns: const u8[:], key: const u8[:], value: const u8[:]) -> bool {
+inline fn is_secret_ref(expr: const u8[:]) -> bool {
+    let _, _, _, _, ok = config_secret_core::parse_ref(expr);
+    return ok;
+}
+
+inline fn has_secret(store: SecretStore&, ns: const u8[:], key: const u8[:]) -> bool {
+    for i in store.count {
+        if store.items[(i) & 15].ns[..] == ns && store.items[(i) & 15].key[..] == key {
+            return true;
+        }
+    }
+    return false;
+}
+
+inline fn redact_secret(out: ResolvedSecret&) -> const u8[:] {
+    if !out.resolved {
+        return "";
+    }
+    return out.redacted[..];
+}
+
+inline fn put_secret(store: SecretStore&, ns: const u8[:], key: const u8[:], value: const u8[:]) -> bool {
     if store.count >= 16 || ns.len > 15 || key.len > 31 || value.len > 63 {
         return false;
     }
@@ -42,8 +63,24 @@ fn put_secret(store: SecretStore&, ns: const u8[:], key: const u8[:], value: con
     return true;
 }
 
-fn resolve_secret(store: SecretStore&, expr: const u8[:], out: ResolvedSecret&) -> i64 {
-    out = ResolvedSecret { .. };
+fn remove_secret(store: SecretStore&, ns: const u8[:], key: const u8[:]) -> bool {
+    for i in store.count {
+        if store.items[(i) & 15].ns[..] == ns && store.items[(i) & 15].key[..] == key {
+            let last = store.count - 1;
+            if i != last {
+                store.items[(i) & 15] = store.items[(last) & 15];
+            }
+            store.count = last;
+            return true;
+        }
+    }
+    return false;
+}
+
+inline fn resolve_secret(store: SecretStore&, expr: const u8[:], out: ResolvedSecret&) -> i64 {
+    out.value = "";
+    out.redacted = "***";
+    out.resolved = false;
     let ns_s, ns_e, k_s, k_e, ok = config_secret_core::parse_ref(expr);
     if !ok {
         return 1;
