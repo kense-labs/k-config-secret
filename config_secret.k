@@ -37,7 +37,7 @@ fn put_secret(store: SecretStore&, ns: const u8[:], key: const u8[:], value: con
     if store.count >= 16 || ns.len > 15 || key.len > 31 || value.len > 63 {
         return false;
     }
-    store.items[store.count] = SecretEntry { ns: ns, key: key, value: value };
+    store.items[(store.count) & 15] = SecretEntry { ns: ns, key: key, value: value };
     store.count += 1;
     return true;
 }
@@ -48,15 +48,15 @@ fn resolve_secret(store: SecretStore&, expr: const u8[:], out: ResolvedSecret&) 
     if !ok {
         return 1;
     }
-    let ns = expr[ns_s..ns_e];
-    let key = expr[k_s..k_e];
+    let ns = config_secret_core::_k_sub(expr[..], ns_s, ns_e);
+    let key = config_secret_core::_k_sub(expr[..], k_s, k_e);
     let allow_ns = config_secret_core::is_allowed_ns(ns);
     if !allow_ns {
         return 2;
     }
     for i in store.count {
-        if store.items[i].ns[..] == ns && store.items[i].key[..] == key {
-            out.value = store.items[i].value[..];
+        if store.items[(i) & 15].ns[..] == ns && store.items[(i) & 15].key[..] == key {
+            out.value = store.items[(i) & 15].value[..];
             out.redacted = "***";
             out.resolved = true;
             return 0;
