@@ -1,19 +1,19 @@
 # 有限域契约验证
 
-- 实现提交 `c88733d7c8135ba19e8d799e0f742b4a32e78d7d`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
+- 实现提交 `2a68a56796b52060ea533e36268df0939b714e59`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
 - [端到端程序](../tests/e2e.k) 通过。验证范围为敏感配置引用解析，支持 ${secret:ns/key} 语法、命名空间白名单校验、脱敏掩码输出，失败时不泄露明文。
-- [独立判据及枚举](model.k) 生成 24 个观察值，期望为真的有 2 个，为假的有 22 个。
+- [独立判据及枚举](model.k) 生成 25 个观察值，期望为真的有 3 个，为假的有 22 个。
 - 输入边界为覆盖合法引用、未闭合占位符、非白名单命名空间与缺失键共 32 组样本。
-- 契约文件 SHA-256 为 `69832a4452b6f391e5522ad42358a316b425e35530206b533b151956df2b13fa`。
+- 契约文件 SHA-256 为 `c420103a885af008a858fc32f01f331c48394c0f3690f970a0d3181d41de38a2`。
 
 ## 结果
 
 ```text
-states: 47 generated, 24 distinct, 0 left on queue, depth 2
-actions (times enabled): Done=23 Evaluate=23
-VERDICT: PASS
 states: 49 generated, 25 distinct, 0 left on queue, depth 2
 actions (times enabled): Done=24 Evaluate=24
+VERDICT: PASS
+states: 51 generated, 26 distinct, 0 left on queue, depth 2
+actions (times enabled): Done=25 Evaluate=25
 VERDICT: PASS
 ```
 
